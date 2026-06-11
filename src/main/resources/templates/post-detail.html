@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${post.title}">Post Title</title>
+</head>
+<body>
+<article>
+    <h1 th:text="${post.title}">Post Title Goes Here</h1>
+    <p><em>Posted on <span th:text="${#temoparals.format(post.createdAt, 'MMMM dd,yyyy)}">June 01, 2026</span></em></p>
+    <div th:utext="${post.content}">
+        <p>This is where full content of the blog will appear.</p>
+    </div>
+</article>
+<hr/>
+
+<section>
+    <h2>Comments</h2>
+    <div th:if="${!post.comments.isEmpty()}">
+        <div th:each="comment : ${post.comments}" style="margin-bottom: 20px; border-left: 2px solid #000; padding-left: 15px">
+            <p th:text="${comment.content}">This is a Comment</p>
+            <small>
+                Comment By: <strong th:text="${comment.user != null ? comment.user.username : 'Anonymous'}">Username</strong>
+                on <span th:text="${#temporals.format(comment.createdAt, 'MMMM dd,yyyy HH:mm')}">Date</span>
+            </small>
+        </div>
+    </div>
+    <div th:if="${post.comments.isEmpty()}">
+        <p>No comments yet. Be the first to share your thought!</p>
+    </div>
+</section>
+
+</hr>
+
+<section>
+    <h3>Leave a Comment</h3>
+    <div sec:authorize="isAuthenticated()">
+        <form th:action="@{/posts/{postId}/comments(postId=$(post.id))}" th:object="${newComment}" method="post">
+            <div>
+                <label for="comment-content">Your Comment:</label>
+            </div>
+            <div>
+                <textarea id="comment-content" th:field="*{content}" rows="5" cols="50" required></textarea>
+                <div style="color: red; font-size: 0.9em; margin-top: 5px;"
+                     th:if="${#fields.hasErrors('content')}"
+                     th:errors="*{content}">
+                     Comment Error
+                </div>
+            </div>
+            <div>
+                <button type="submit">Submit Comment</button>
+            </div>
+        </form>
+    </div>
+    <div sec:authorize="isAnonymous()">
+        <p>
+            <a th:href="@{/login}">Log in</a> to leave a comment.
+        </p>
+    </div>
+</section>
+</body>
+</html>
